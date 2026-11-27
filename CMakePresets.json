@@ -1,0 +1,14 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "windows",
+            "binaryDir": "${sourceDir}/build-windows",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" },
+            "toolchainFile": "${sourceDir}/cmake/windows.cmake"
+        }
+    ],
+    "buildPresets": [
+        { "name": "windows", "configurePreset": "windows" }
+    ]
+}

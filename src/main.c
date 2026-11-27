@@ -132,8 +132,8 @@ static void InitialiseWindow(Window* gameWindow, HINSTANCE instanceHandle) {
     gameWindow->class.cbClsExtra = 0;
     gameWindow->class.cbWndExtra = 0;
     gameWindow->class.hInstance = instanceHandle;
-    gameWindow->class.hIcon = LoadIconW(NULL, IDI_APPLICATION);
-    gameWindow->class.hCursor = LoadCursorW(NULL, IDC_ARROW);
+    gameWindow->class.hIcon = LoadIconW(NULL, MAKEINTRESOURCEW(32512));
+    gameWindow->class.hCursor = LoadCursorW(NULL, MAKEINTRESOURCEW(32512));
     gameWindow->class.hbrBackground = CreateSolidBrush(RGB(0, 0, 0));
     gameWindow->class.lpszMenuName = L"MinigamesMenuName";
     gameWindow->class.lpszClassName = L"MinigamesClassName";
