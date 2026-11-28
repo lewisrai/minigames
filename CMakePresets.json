@@ -2,6 +2,12 @@
     "version": 6,
     "configurePresets": [
         {
+            "name": "linux",
+            "binaryDir": "${sourceDir}/build-linux",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" },
+            "toolchainFile": "${sourceDir}/cmake/linux.cmake"
+        },
+        {
             "name": "windows",
             "binaryDir": "${sourceDir}/build-windows",
             "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" },
@@ -9,6 +15,7 @@
         }
     ],
     "buildPresets": [
+        { "name": "linux", "configurePreset": "linux" },
         { "name": "windows", "configurePreset": "windows" }
     ]
 }
