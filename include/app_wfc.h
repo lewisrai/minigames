@@ -1,6 +1,7 @@
 #ifndef MINIGAMES_INCLUDE_APP_WFC_H
 #define MINIGAMES_INCLUDE_APP_WFC_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 #define UNIQUE_STATES 5

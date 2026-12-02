@@ -2,6 +2,12 @@
 
 #include "launcher.h"
 
+#if defined(__linux__)
+
+int32_t main(void) { return 0; }
+
+#elif defined(_WIN32)
+
 #define WIN32_LEAN_AND_MEAN
 
 #include <windows.h>
@@ -35,7 +41,8 @@ static void update_input(uint8_t* keyboard_state, float* mouse_x, float* mouse_y
 static void update_window(uint8_t* keyboard_state);
 static void window_new(HINSTANCE handle);
 
-int WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_line, int command_show) {
+int32_t WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_line,
+                        int32_t command_show) {
     void* mutex = CreateMutexW(NULL, FALSE, L"minigames");
 
     (void)previous;
@@ -205,3 +212,5 @@ static void update_window(uint8_t* keyboard_state) {
         PostMessage(window.handle, WM_CLOSE, 0, 0);
     }
 }
+
+#endif

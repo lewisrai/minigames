@@ -22,5 +22,9 @@ add_executable(minigames
 
 target_include_directories(minigames PRIVATE include)
 target_compile_options(minigames PRIVATE -Wall -Wconversion -Werror -Wextra -Wsign-conversion)
-target_link_libraries(minigames PRIVATE gdi32)
-target_link_options(minigames PRIVATE -s -municode -mwindows)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+elseif(WIN32)
+    target_link_libraries(minigames PRIVATE gdi32)
+    target_link_options(minigames PRIVATE -s -municode -mwindows)
+endif()
