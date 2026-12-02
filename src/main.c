@@ -124,6 +124,7 @@ static void window_new(HINSTANCE handle) {
 
     window.fullscreen = false;
     window.allow_toggle_fullscreen = true;
+    window.running = true;
 
     window.class.cbSize = sizeof(WNDCLASSEXW);
     window.class.style = 0;
