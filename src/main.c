@@ -1,108 +1,107 @@
-#include "a_menu.h"
-#include <stdbool.h>
 #include <stdint.h>
+
+#include "launcher.h"
 
 #define WIN32_LEAN_AND_MEAN
 
 #include <windows.h>
 
-typedef struct Window {
-    int32_t displayWidth;
-    int32_t displayHeight;
-    int32_t minimizeWidth;
-    int32_t minimizeHeight;
+#define RENDER_WIDTH 640
+#define RENDER_HEIGHT 400
+#define KEY_EXIT 0x1B              // Esc
+#define KEY_TOGGLE_FULLSCREEN 0x7A // F11
+
+static struct Window {
+    int32_t width;
+    int32_t height;
+    int32_t minimise_width;
+    int32_t minimise_height;
 
     bool fullscreen;
-    bool allowToggleFullscreen;
+    bool allow_toggle_fullscreen;
 
     WNDCLASSEXW class;
     MSG message;
 
     void* handle;
-    void* deviceContext;
-} Window;
+    void* device_context;
 
-static void InitialiseWindow(Window* window, HINSTANCE instanceHandle);
-static void InitialiseRenderer(BITMAPINFO* bitmapInfo, uint32_t** bitmapData);
-static void UpdateInputs(void* windowHandle, uint8_t* keyboardState, float* cursorPositionX,
-                         float* cursorPositionY);
-static void UpdateWindowChanges(Window* window, bool* shouldWindowResize, uint8_t* keyboardState);
+    bool running;
+    bool should_resize;
+} window = {0};
 
-static const uint8_t keyExit = 0x1B;             // Esc
-static const uint8_t keyToggleFullscreen = 0x7A; // F11
+static uint32_t* renderer_new(BITMAPINFO* bitmap_info);
+static void update_input(uint8_t* keyboard_state, float* mouse_x, float* mouse_y);
+static void update_window(uint8_t* keyboard_state);
+static void window_new(HINSTANCE handle);
 
-static const int32_t defaultInternalWidth = 640;
-static const int32_t defaultInternalHeight = 400;
+int WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_line, int command_show) {
+    void* mutex = CreateMutexW(NULL, FALSE, L"minigames");
 
-bool shouldProgramRun = true;
-bool shouldWindowResize = false;
-
-int WINAPI wWinMain(HINSTANCE instanceHandle, HINSTANCE previousInstanceHandle, LPWSTR commandLine,
-                    int commandShow) {
-    void* mutex = CreateMutexW(NULL, FALSE, L"MyMinigame");
+    (void)previous;
+    (void)command_line;
+    (void)command_show;
     (void)mutex;
 
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         return EXIT_FAILURE;
     }
 
-    Window window;
-    InitialiseWindow(&window, instanceHandle);
+    window_new(handle);
 
     if (RegisterClassExW(&window.class) == 0) {
         return EXIT_FAILURE;
     }
 
-    window.handle = CreateWindowExW(0, window.class.lpszClassName, L"Minigames",
+    window.handle = CreateWindowExW(0, window.class.lpszClassName, L"minigames",
                                     WS_OVERLAPPEDWINDOW | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT,
-                                    window.displayWidth, window.displayHeight, NULL, NULL,
-                                    instanceHandle, NULL);
+                                    window.width, window.height, NULL, NULL, handle, NULL);
 
     if (window.handle == NULL) {
         return EXIT_FAILURE;
     }
 
-    BITMAPINFO bitmapInfo;
-    uint32_t* bitmapData;
-    InitialiseRenderer(&bitmapInfo, &bitmapData);
+    BITMAPINFO bitmap_info = {0};
+    uint32_t* bitmap_data = renderer_new(&bitmap_info);
 
-    uint8_t keyboardState[256];
-    float cursorPositionX;
-    float cursorPositionY;
+    uint8_t keyboard_state[256] = {0};
+    float mouse_x = 0.0;
+    float mouse_y = 0.0;
 
-    InitialiseApp(bitmapData, bitmapInfo.bmiHeader.biWidth, bitmapInfo.bmiHeader.biHeight);
+    launcher_new(bitmap_data, bitmap_info.bmiHeader.biWidth, bitmap_info.bmiHeader.biHeight);
 
-    while (shouldProgramRun) {
+    while (window.running) {
         while (PeekMessageW(&window.message, window.handle, 0, 0, PM_REMOVE)) {
             DispatchMessageW(&window.message);
         }
 
-        UpdateInputs(window.handle, keyboardState, &cursorPositionX, &cursorPositionY);
-        cursorPositionX *= bitmapInfo.bmiHeader.biWidth;
-        cursorPositionY *= bitmapInfo.bmiHeader.biHeight;
+        update_input(keyboard_state, &mouse_x, &mouse_y);
+        mouse_x *= (float)bitmap_info.bmiHeader.biWidth;
+        mouse_y *= (float)bitmap_info.bmiHeader.biHeight;
 
-        UpdateWindowChanges(&window, &shouldWindowResize, keyboardState);
+        update_window(keyboard_state);
 
-        UpdateApp(keyboardState, cursorPositionX, cursorPositionY);
+        launcher_update(keyboard_state, mouse_x, mouse_y);
 
-        window.deviceContext = GetDC(window.handle);
-        StretchDIBits(window.deviceContext, 0, window.displayHeight, window.displayWidth,
-                      -window.displayHeight, 0, 0, bitmapInfo.bmiHeader.biWidth,
-                      bitmapInfo.bmiHeader.biHeight, bitmapData, &bitmapInfo, DIB_RGB_COLORS,
-                      SRCCOPY);
-        ReleaseDC(window.handle, window.deviceContext);
+        window.device_context = GetDC(window.handle);
+        StretchDIBits(window.device_context, 0, window.height, window.width, -window.height, 0, 0,
+                      bitmap_info.bmiHeader.biWidth, bitmap_info.bmiHeader.biHeight, bitmap_data,
+                      &bitmap_info, DIB_RGB_COLORS, SRCCOPY);
+        ReleaseDC(window.handle, window.device_context);
 
         Sleep(1);
     }
 
+    free(bitmap_data);
+
     return EXIT_SUCCESS;
 }
 
-LRESULT CALLBACK WindowProc(HWND windowHandle, UINT message, WPARAM wParameter, LPARAM lParameter) {
+LRESULT CALLBACK WindowProc(HWND handle, UINT message, WPARAM w_parameter, LPARAM l_parameter) {
     switch (message) {
     case WM_CLOSE:
-        shouldProgramRun = false;
-        DestroyWindow(windowHandle);
+        window.running = false;
+        DestroyWindow(handle);
         return 0;
 
     case WM_DESTROY:
@@ -110,99 +109,98 @@ LRESULT CALLBACK WindowProc(HWND windowHandle, UINT message, WPARAM wParameter, 
         return 0;
 
     case WM_SIZE:
-        shouldWindowResize = true;
+        window.should_resize = true;
         return 0;
     }
 
-    return DefWindowProcW(windowHandle, message, wParameter, lParameter);
+    return DefWindowProcW(handle, message, w_parameter, l_parameter);
 }
 
-static void InitialiseWindow(Window* gameWindow, HINSTANCE instanceHandle) {
-    gameWindow->displayWidth = defaultInternalWidth * 2;
-    gameWindow->displayHeight = defaultInternalHeight * 2;
-    gameWindow->minimizeWidth = defaultInternalWidth * 2;
-    gameWindow->minimizeHeight = defaultInternalHeight * 2;
+static void window_new(HINSTANCE handle) {
+    window.width = RENDER_WIDTH * 2;
+    window.height = RENDER_HEIGHT * 2;
+    window.minimise_width = window.width;
+    window.minimise_height = window.height;
 
-    gameWindow->fullscreen = false;
-    gameWindow->allowToggleFullscreen = true;
+    window.fullscreen = false;
+    window.allow_toggle_fullscreen = true;
 
-    gameWindow->class.cbSize = sizeof(WNDCLASSEXW);
-    gameWindow->class.style = 0;
-    gameWindow->class.lpfnWndProc = WindowProc;
-    gameWindow->class.cbClsExtra = 0;
-    gameWindow->class.cbWndExtra = 0;
-    gameWindow->class.hInstance = instanceHandle;
-    gameWindow->class.hIcon = LoadIconW(NULL, MAKEINTRESOURCEW(32512));
-    gameWindow->class.hCursor = LoadCursorW(NULL, MAKEINTRESOURCEW(32512));
-    gameWindow->class.hbrBackground = CreateSolidBrush(RGB(0, 0, 0));
-    gameWindow->class.lpszMenuName = L"MinigamesMenuName";
-    gameWindow->class.lpszClassName = L"MinigamesClassName";
-    gameWindow->class.hIconSm = LoadIcon(NULL, IDI_APPLICATION);
+    window.class.cbSize = sizeof(WNDCLASSEXW);
+    window.class.style = 0;
+    window.class.lpfnWndProc = WindowProc;
+    window.class.cbClsExtra = 0;
+    window.class.cbWndExtra = 0;
+    window.class.hInstance = handle;
+    window.class.hIcon = LoadIconW(NULL, MAKEINTRESOURCEW(32512));
+    window.class.hCursor = LoadCursorW(NULL, MAKEINTRESOURCEW(32512));
+    window.class.hbrBackground = CreateSolidBrush(RGB(0, 0, 0));
+    window.class.lpszMenuName = L"minigames-menu-name";
+    window.class.lpszClassName = L"minigames-class-name";
+    window.class.hIconSm = LoadIcon(NULL, IDI_APPLICATION);
 }
 
-static void InitialiseRenderer(BITMAPINFO* bitmapInfo, uint32_t** bitmapData) {
-    bitmapInfo->bmiHeader.biSize = sizeof(bitmapInfo->bmiHeader);
-    bitmapInfo->bmiHeader.biWidth = defaultInternalWidth;
-    bitmapInfo->bmiHeader.biHeight = defaultInternalHeight;
-    bitmapInfo->bmiHeader.biBitCount = 32;
-    bitmapInfo->bmiHeader.biCompression = BI_RGB;
-    bitmapInfo->bmiHeader.biPlanes = 1;
+static uint32_t* renderer_new(BITMAPINFO* bitmap_info) {
+    bitmap_info->bmiHeader.biSize = sizeof(bitmap_info->bmiHeader);
+    bitmap_info->bmiHeader.biWidth = RENDER_WIDTH;
+    bitmap_info->bmiHeader.biHeight = RENDER_HEIGHT;
+    bitmap_info->bmiHeader.biBitCount = 32;
+    bitmap_info->bmiHeader.biCompression = BI_RGB;
+    bitmap_info->bmiHeader.biPlanes = 1;
 
-    *bitmapData =
-        malloc(sizeof(uint32_t) * bitmapInfo->bmiHeader.biWidth * bitmapInfo->bmiHeader.biHeight);
+    return malloc(sizeof(uint32_t) * (size_t)bitmap_info->bmiHeader.biWidth *
+                  (size_t)bitmap_info->bmiHeader.biHeight);
 }
 
-static void UpdateInputs(void* windowHandle, uint8_t* keyboardState, float* cursorPositionX,
-                         float* cursorPositionY) {
-    GetKeyboardState(keyboardState);
-    for (int32_t i = 0; i < 256; i++) {
-        keyboardState[i] &= 0x80;
+static void update_input(uint8_t* keyboard_state, float* mouse_x, float* mouse_y) {
+    GetKeyboardState(keyboard_state);
+
+    for (size_t i = 0; i < 256; i++) {
+        keyboard_state[i] &= 0x80;
     }
 
-    POINT cursorScreenPosition;
-    GetCursorPos(&cursorScreenPosition);
-    RECT clientRect;
-    GetClientRect(windowHandle, &clientRect);
+    POINT mouse_screen_position;
+    GetCursorPos(&mouse_screen_position);
+    RECT client_rectangle;
+    GetClientRect(window.handle, &client_rectangle);
 
-    ScreenToClient(windowHandle, &cursorScreenPosition);
-    *cursorPositionX = (float)cursorScreenPosition.x / clientRect.right;
-    *cursorPositionY = (float)cursorScreenPosition.y / clientRect.bottom;
+    ScreenToClient(window.handle, &mouse_screen_position);
+    *mouse_x = (float)mouse_screen_position.x / (float)client_rectangle.right;
+    *mouse_y = (float)mouse_screen_position.y / (float)client_rectangle.bottom;
 }
 
-static void UpdateWindowChanges(Window* window, bool* shouldWindowResize, uint8_t* keyboardState) {
-    if (*shouldWindowResize) {
-        RECT windowRectangle;
-        GetWindowRect(window->handle, &windowRectangle);
+static void update_window(uint8_t* keyboard_state) {
+    if (window.should_resize) {
+        RECT window_rectangle;
+        GetWindowRect(window.handle, &window_rectangle);
 
-        window->displayWidth = windowRectangle.right - windowRectangle.left;
-        window->displayHeight = windowRectangle.bottom - windowRectangle.top;
-        *shouldWindowResize = false;
+        window.width = window_rectangle.right - window_rectangle.left;
+        window.height = window_rectangle.bottom - window_rectangle.top;
+        window.should_resize = false;
     }
 
-    if (keyboardState[keyToggleFullscreen] && window->allowToggleFullscreen) {
-        MONITORINFO monitorInfo;
-        monitorInfo.cbSize = sizeof(MONITORINFO);
-        GetMonitorInfoW(MonitorFromWindow(window->handle, MONITOR_DEFAULTTOPRIMARY), &monitorInfo);
+    if (keyboard_state[KEY_TOGGLE_FULLSCREEN] && window.allow_toggle_fullscreen) {
+        MONITORINFO monitor_info;
+        monitor_info.cbSize = sizeof(MONITORINFO);
+        GetMonitorInfoW(MonitorFromWindow(window.handle, MONITOR_DEFAULTTOPRIMARY), &monitor_info);
 
-        if (window->fullscreen) {
-            window->displayWidth = window->minimizeWidth;
-            window->displayHeight = window->minimizeHeight;
-            SetWindowLongPtrW(window->handle, GWL_STYLE, WS_OVERLAPPEDWINDOW | WS_VISIBLE);
+        if (window.fullscreen) {
+            window.width = window.minimise_width;
+            window.height = window.minimise_height;
+            SetWindowLongPtrW(window.handle, GWL_STYLE, WS_OVERLAPPEDWINDOW | WS_VISIBLE);
         } else {
-            window->displayWidth = monitorInfo.rcMonitor.right - monitorInfo.rcMonitor.left;
-            window->displayHeight = monitorInfo.rcMonitor.bottom - monitorInfo.rcMonitor.top;
-            SetWindowLongPtrW(window->handle, GWL_STYLE, WS_VISIBLE);
+            window.width = monitor_info.rcMonitor.right - monitor_info.rcMonitor.left;
+            window.height = monitor_info.rcMonitor.bottom - monitor_info.rcMonitor.top;
+            SetWindowLongPtrW(window.handle, GWL_STYLE, WS_VISIBLE);
         }
 
-        SetWindowPos(window->handle, HWND_TOP, monitorInfo.rcMonitor.left,
-                     monitorInfo.rcMonitor.top, window->displayWidth, window->displayHeight,
-                     SWP_SHOWWINDOW);
-        window->fullscreen = !window->fullscreen;
+        SetWindowPos(window.handle, HWND_TOP, monitor_info.rcMonitor.left,
+                     monitor_info.rcMonitor.top, window.width, window.height, SWP_SHOWWINDOW);
+        window.fullscreen = !window.fullscreen;
     }
 
-    window->allowToggleFullscreen = !keyboardState[keyToggleFullscreen];
+    window.allow_toggle_fullscreen = !keyboard_state[KEY_TOGGLE_FULLSCREEN];
 
-    if (keyboardState[keyExit]) {
-        PostMessage(window->handle, WM_CLOSE, 0, 0);
+    if (keyboard_state[KEY_EXIT]) {
+        PostMessage(window.handle, WM_CLOSE, 0, 0);
     }
 }
