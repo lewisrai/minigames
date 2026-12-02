@@ -42,14 +42,14 @@ void launcher_update(uint8_t* keyboard_state, float mouse_x, float mouse_y) {
 
     case stateGOL:
         if (keyboard_state[KEY_SWITCH_LEFT] && launcher.allow_switch) {
-            launcher.state = stateMenu;
-            gol_close();
-            break;
-        }
-        if (keyboard_state[KEY_SWITCH_RIGHT] && launcher.allow_switch) {
             launcher.state = stateWFC;
             gol_close();
             wfc_new();
+            break;
+        }
+        if (keyboard_state[KEY_SWITCH_RIGHT] && launcher.allow_switch) {
+            launcher.state = stateMenu;
+            gol_close();
             break;
         }
 
@@ -59,14 +59,14 @@ void launcher_update(uint8_t* keyboard_state, float mouse_x, float mouse_y) {
 
     case stateWFC:
         if (keyboard_state[KEY_SWITCH_LEFT] && launcher.allow_switch) {
-            launcher.state = stateGOL;
+            launcher.state = stateMenu;
             wfc_close();
-            gol_new();
             break;
         }
         if (keyboard_state[KEY_SWITCH_RIGHT] && launcher.allow_switch) {
-            launcher.state = stateMenu;
+            launcher.state = stateGOL;
             wfc_close();
+            gol_new();
             break;
         }
 
