@@ -47,7 +47,7 @@ void wfc_new() {
 }
 
 void wfc_update(uint8_t* keyboard_state) {
-    if (keyboard_state[KEY_RESTART]) {
+    if (keyboard_state[KEY_RESTART] && !wfc.should_run) {
         reset();
     }
 
