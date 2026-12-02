@@ -84,8 +84,8 @@ void draw_texture(const TextureTile* texture, int32_t x, int32_t y, int32_t widt
 
     for (int32_t y1 = 0; y1 < height; y1++) {
         for (int32_t x1 = 0; x1 < width; x1++) {
-            int32_t tempX = (int32_t)((float)x * width_ratio);
-            int32_t tempY = (int32_t)((float)y * height_ratio);
+            int32_t tempX = (int32_t)((float)x1 * width_ratio);
+            int32_t tempY = (int32_t)((float)y1 * height_ratio);
 
             uint32_t colour = texture->data[tempY * texture->width + tempX];
 
