@@ -148,8 +148,8 @@ static uint32_t* renderer_new(BITMAPINFO* bitmap_info) {
     bitmap_info->bmiHeader.biCompression = BI_RGB;
     bitmap_info->bmiHeader.biPlanes = 1;
 
-    return malloc(sizeof(uint32_t) * (size_t)bitmap_info->bmiHeader.biWidth *
-                  (size_t)bitmap_info->bmiHeader.biHeight);
+    return calloc((size_t)bitmap_info->bmiHeader.biWidth * (size_t)bitmap_info->bmiHeader.biHeight,
+                  sizeof(uint32_t));
 }
 
 static void update_input(uint8_t* keyboard_state, float* mouse_x, float* mouse_y) {

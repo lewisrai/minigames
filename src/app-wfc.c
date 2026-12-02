@@ -41,7 +41,7 @@ void wfc_new() {
     wfc.map_width = MAP_WIDTH;
     wfc.map_height = MAP_HEIGHT;
 
-    wfc.map = malloc(sizeof(TileState) * wfc.map_width * wfc.map_height);
+    wfc.map = calloc(wfc.map_width * wfc.map_height, sizeof(TileState));
 
     reset();
 }

@@ -33,8 +33,8 @@ void gol_new() {
     gol.map_width = MAP_WIDTH;
     gol.map_height = MAP_HEIGHT;
 
-    gol.map_visible = malloc(sizeof(bool) * gol.map_width * gol.map_height);
-    gol.map_copy = malloc(sizeof(bool) * gol.map_width * gol.map_height);
+    gol.map_visible = calloc(gol.map_width * gol.map_height, sizeof(bool));
+    gol.map_copy = calloc(gol.map_width * gol.map_height, sizeof(bool));
 
     gol.update_counter = 0;
     gol.should_run = false;
