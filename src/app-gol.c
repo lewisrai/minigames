@@ -117,9 +117,9 @@ void gol_render() {
 
 void gol_close() {
     free(gol.map_visible);
-    gol.map_visible = NULL;
+    gol.map_visible = nullptr;
     free(gol.map_copy);
-    gol.map_copy = NULL;
+    gol.map_copy = nullptr;
 }
 
 static uint8_t get_neighbours(size_t x, size_t y) {

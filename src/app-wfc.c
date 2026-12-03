@@ -35,7 +35,7 @@ static size_t get_random_value(size_t low, size_t high);
 static void reset();
 
 void wfc_new() {
-    srand((uint32_t)time(NULL));
+    srand((uint32_t)time(nullptr));
     rand();
 
     wfc.map_width = MAP_WIDTH;
@@ -161,7 +161,7 @@ void wfc_render() {
 
 void wfc_close() {
     free(wfc.map);
-    wfc.map = NULL;
+    wfc.map = nullptr;
 }
 
 static void collapse_surrounding_states(size_t index) {

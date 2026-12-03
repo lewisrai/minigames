@@ -2,6 +2,9 @@
 
 #include "launcher.h"
 
+#define RENDER_WIDTH 640
+#define RENDER_HEIGHT 400
+
 #if defined(__linux__)
 
 int32_t main(void) { return 0; }
@@ -12,8 +15,6 @@ int32_t main(void) { return 0; }
 
 #include <windows.h>
 
-#define RENDER_WIDTH 640
-#define RENDER_HEIGHT 400
 #define KEY_EXIT 0x1B              // Esc
 #define KEY_TOGGLE_FULLSCREEN 0x7A // F11
 
@@ -43,7 +44,7 @@ static void window_new(HINSTANCE handle);
 
 int32_t WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_line,
                         int32_t command_show) {
-    void* mutex = CreateMutexW(NULL, FALSE, L"minigames");
+    void* mutex = CreateMutexW(nullptr, FALSE, L"minigames");
 
     (void)previous;
     (void)command_line;
@@ -62,9 +63,9 @@ int32_t WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_lin
 
     window.handle = CreateWindowExW(0, window.class.lpszClassName, L"minigames",
                                     WS_OVERLAPPEDWINDOW | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT,
-                                    window.width, window.height, NULL, NULL, handle, NULL);
+                                    window.width, window.height, nullptr, nullptr, handle, nullptr);
 
-    if (window.handle == NULL) {
+    if (window.handle == nullptr) {
         return EXIT_FAILURE;
     }
 
@@ -139,12 +140,12 @@ static void window_new(HINSTANCE handle) {
     window.class.cbClsExtra = 0;
     window.class.cbWndExtra = 0;
     window.class.hInstance = handle;
-    window.class.hIcon = LoadIconW(NULL, MAKEINTRESOURCEW(32512));
-    window.class.hCursor = LoadCursorW(NULL, MAKEINTRESOURCEW(32512));
+    window.class.hIcon = LoadIconW(nullptr, MAKEINTRESOURCEW(32512));
+    window.class.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
     window.class.hbrBackground = CreateSolidBrush(RGB(0, 0, 0));
     window.class.lpszMenuName = L"minigames-menu-name";
     window.class.lpszClassName = L"minigames-class-name";
-    window.class.hIconSm = LoadIcon(NULL, IDI_APPLICATION);
+    window.class.hIconSm = LoadIcon(nullptr, IDI_APPLICATION);
 }
 
 static uint32_t* renderer_new(BITMAPINFO* bitmap_info) {
