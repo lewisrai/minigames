@@ -153,7 +153,7 @@ static uint8_t get_neighbours(size_t x, size_t y) {
 }
 
 static bool mouse_to_grid_index(float mouse_x, float mouse_y, size_t* index) {
-    if (mouse_x < GRID_LEFT && mouse_x >= GRID_RIGHT && mouse_y < GRID_TOP &&
+    if (mouse_x < GRID_LEFT || mouse_x >= GRID_RIGHT || mouse_y < GRID_TOP ||
         mouse_y >= GRID_BOTTOM) {
         return false;
     }
