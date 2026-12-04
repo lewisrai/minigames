@@ -69,7 +69,7 @@ int32_t WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_lin
     BITMAPINFO bitmap_info = {0};
     uint32_t* bitmap_data = renderer_new(&bitmap_info);
 
-    Input* input = {0};
+    Input input = {0};
 
     launcher_new(bitmap_data, bitmap_info.bmiHeader.biWidth, bitmap_info.bmiHeader.biHeight);
 
@@ -78,13 +78,11 @@ int32_t WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_lin
             DispatchMessageW(&window.message);
         }
 
-        update_input(input, bitmap_info.bmiHeader.biWidth, bitmap_info.bmiHeader.biHeight);
-        input->mouse_x *= (float)bitmap_info.bmiHeader.biWidth;
-        input->mouse_y *= (float)bitmap_info.bmiHeader.biHeight;
+        update_input(&input, bitmap_info.bmiHeader.biWidth, bitmap_info.bmiHeader.biHeight);
 
-        update_window(input);
+        update_window(&input);
 
-        launcher_update(input);
+        launcher_update(&input);
 
         window.device_context = GetDC(window.handle);
         StretchDIBits(window.device_context, 0, window.height, window.width, -window.height, 0, 0,
