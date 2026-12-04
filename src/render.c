@@ -39,9 +39,9 @@ void draw_rectangle_border(int32_t x, int32_t y, int32_t width, int32_t height, 
         draw_pixel(x1, y + height - 1, colour);
     }
 
-    for (int32_t y1 = x; y1 < y + height; y1++) {
-        draw_pixel(x, y, colour);
-        draw_pixel(x + width - 1, y, colour);
+    for (int32_t y1 = y; y1 < y + height; y1++) {
+        draw_pixel(x, y1, colour);
+        draw_pixel(x + width - 1, y1, colour);
     }
 }
 
