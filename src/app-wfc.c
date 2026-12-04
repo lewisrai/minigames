@@ -164,47 +164,44 @@ void wfc_close() {
     wfc.map = nullptr;
 }
 
+static void collapse_state(int32_t index, uint8_t edge, const uint8_t* neighbour_edges) {
+    if (wfc.map[index].collapsed) {
+        return;
+    }
+
+    for (size_t i = 0; i < tile_data.unique_states; i++) {
+        if (edge != neighbour_edges[i]) {
+            wfc.map[index].possible_states &= (uint8_t)~(1 << i);
+        }
+    }
+}
+
 static void collapse_surrounding_states(size_t index) {
     const uint8_t state = wfc.map[index].state;
+    const int32_t map_size = (int32_t)(wfc.map_width * wfc.map_height);
 
     int32_t i = (int32_t)index - 1;
 
-    if ((i >= 0) && (!wfc.map[i].collapsed) && (!(index % wfc.map_width == 0))) {
-        for (size_t j = 0; j < tile_data.unique_states; j++) {
-            if (tile_data.edge_left[state] != tile_data.edge_right[j]) {
-                wfc.map[i].possible_states &= (uint8_t)~(1 << j);
-            }
-        }
+    if (i >= 0 && !(index % wfc.map_width == 0)) {
+        collapse_state(i, tile_data.edge_left[state], tile_data.edge_right);
     }
 
     i = (int32_t)index + 1;
 
-    if ((i >= 0) && (!wfc.map[i].collapsed) && (!((index + 1) % wfc.map_width == 0))) {
-        for (size_t j = 0; j < tile_data.unique_states; j++) {
-            if (tile_data.edge_right[state] != tile_data.edge_left[j]) {
-                wfc.map[i].possible_states &= (uint8_t)~(1 << j);
-            }
-        }
+    if (i < map_size && !((index + 1) % wfc.map_width == 0)) {
+        collapse_state(i, tile_data.edge_right[state], tile_data.edge_left);
     }
 
     i = (int32_t)index - (int32_t)wfc.map_width;
 
-    if ((i >= 0) && (!wfc.map[i].collapsed)) {
-        for (size_t j = 0; j < tile_data.unique_states; j++) {
-            if (tile_data.edge_top[state] != tile_data.edge_bottom[j]) {
-                wfc.map[i].possible_states &= (uint8_t)~(1 << j);
-            }
-        }
+    if (i >= 0) {
+        collapse_state(i, tile_data.edge_top[state], tile_data.edge_bottom);
     }
 
     i = (int32_t)index + (int32_t)wfc.map_width;
 
-    if ((i >= 0) && (!wfc.map[i].collapsed)) {
-        for (size_t j = 0; j < tile_data.unique_states; j++) {
-            if (tile_data.edge_bottom[state] != tile_data.edge_top[j]) {
-                wfc.map[index + wfc.map_width].possible_states &= (uint8_t)~(1 << j);
-            }
-        }
+    if (i < map_size) {
+        collapse_state(i, tile_data.edge_bottom[state], tile_data.edge_top);
     }
 }
 
