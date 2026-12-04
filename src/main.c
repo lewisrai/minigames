@@ -2,8 +2,8 @@
 
 #include "launcher.h"
 
-#define RENDER_WIDTH 640
-#define RENDER_HEIGHT 400
+#define INTERNAL_WIDTH 640
+#define INTERNAL_HEIGHT 400
 
 #if defined(__linux__)
 
@@ -14,9 +14,6 @@ int32_t main(void) { return 0; }
 #define WIN32_LEAN_AND_MEAN
 
 #include <windows.h>
-
-#define KEY_EXIT 0x1B              // Esc
-#define KEY_TOGGLE_FULLSCREEN 0x7A // F11
 
 static struct Window {
     int32_t width;
@@ -38,8 +35,8 @@ static struct Window {
 } window = {0};
 
 static uint32_t* renderer_new(BITMAPINFO* bitmap_info);
-static void update_input(uint8_t* keyboard_state, float* mouse_x, float* mouse_y);
-static void update_window(uint8_t* keyboard_state);
+static void update_input(Input* input, int32_t bitmap_width, int32_t bitmap_height);
+static void update_window(Input* input);
 static void window_new(HINSTANCE handle);
 
 int32_t WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_line,
@@ -72,9 +69,7 @@ int32_t WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_lin
     BITMAPINFO bitmap_info = {0};
     uint32_t* bitmap_data = renderer_new(&bitmap_info);
 
-    uint8_t keyboard_state[256] = {0};
-    float mouse_x = 0.0;
-    float mouse_y = 0.0;
+    Input* input = {0};
 
     launcher_new(bitmap_data, bitmap_info.bmiHeader.biWidth, bitmap_info.bmiHeader.biHeight);
 
@@ -83,13 +78,13 @@ int32_t WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_lin
             DispatchMessageW(&window.message);
         }
 
-        update_input(keyboard_state, &mouse_x, &mouse_y);
-        mouse_x *= (float)bitmap_info.bmiHeader.biWidth;
-        mouse_y *= (float)bitmap_info.bmiHeader.biHeight;
+        update_input(input, bitmap_info.bmiHeader.biWidth, bitmap_info.bmiHeader.biHeight);
+        input->mouse_x *= (float)bitmap_info.bmiHeader.biWidth;
+        input->mouse_y *= (float)bitmap_info.bmiHeader.biHeight;
 
-        update_window(keyboard_state);
+        update_window(input);
 
-        launcher_update(keyboard_state, mouse_x, mouse_y);
+        launcher_update(input);
 
         window.device_context = GetDC(window.handle);
         StretchDIBits(window.device_context, 0, window.height, window.width, -window.height, 0, 0,
@@ -125,8 +120,8 @@ LRESULT CALLBACK WindowProc(HWND handle, UINT message, WPARAM w_parameter, LPARA
 }
 
 static void window_new(HINSTANCE handle) {
-    window.width = RENDER_WIDTH * 2;
-    window.height = RENDER_HEIGHT * 2;
+    window.width = INTERNAL_WIDTH * 2;
+    window.height = INTERNAL_HEIGHT * 2;
     window.minimise_width = window.width;
     window.minimise_height = window.height;
 
@@ -150,8 +145,8 @@ static void window_new(HINSTANCE handle) {
 
 static uint32_t* renderer_new(BITMAPINFO* bitmap_info) {
     bitmap_info->bmiHeader.biSize = sizeof(bitmap_info->bmiHeader);
-    bitmap_info->bmiHeader.biWidth = RENDER_WIDTH;
-    bitmap_info->bmiHeader.biHeight = RENDER_HEIGHT;
+    bitmap_info->bmiHeader.biWidth = INTERNAL_WIDTH;
+    bitmap_info->bmiHeader.biHeight = INTERNAL_HEIGHT;
     bitmap_info->bmiHeader.biBitCount = 32;
     bitmap_info->bmiHeader.biCompression = BI_RGB;
     bitmap_info->bmiHeader.biPlanes = 1;
@@ -160,24 +155,34 @@ static uint32_t* renderer_new(BITMAPINFO* bitmap_info) {
                   sizeof(uint32_t));
 }
 
-static void update_input(uint8_t* keyboard_state, float* mouse_x, float* mouse_y) {
+static void update_input(Input* input, int32_t bitmap_width, int32_t bitmap_height) {
+    uint8_t keyboard_state[256] = {0};
     GetKeyboardState(keyboard_state);
 
-    for (size_t i = 0; i < 256; i++) {
-        keyboard_state[i] &= 0x80;
-    }
+    input->key_escape_down = (keyboard_state[VK_ESCAPE] & 0x80U) != 0;
+    input->key_f11_down = (keyboard_state[VK_F11] & 0x80U) != 0;
 
-    POINT mouse_screen_position;
-    GetCursorPos(&mouse_screen_position);
+    input->key_d_down = (keyboard_state['D'] & 0x80U) != 0;
+    input->key_e_down = (keyboard_state['E'] & 0x80U) != 0;
+    input->key_q_down = (keyboard_state['Q'] & 0x80U) != 0;
+    input->key_r_down = (keyboard_state['R'] & 0x80U) != 0;
+    input->key_s_down = (keyboard_state['S'] & 0x80U) != 0;
+
+    input->left_mouse_button = (keyboard_state[VK_LBUTTON] & 0x80U) != 0;
+    input->right_mouse_button = (keyboard_state[VK_RBUTTON] & 0x80U) != 0;
+
+    POINT mouse_position;
+    GetCursorPos(&mouse_position);
+    ScreenToClient(window.handle, &mouse_position);
+
     RECT client_rectangle;
     GetClientRect(window.handle, &client_rectangle);
 
-    ScreenToClient(window.handle, &mouse_screen_position);
-    *mouse_x = (float)mouse_screen_position.x / (float)client_rectangle.right;
-    *mouse_y = (float)mouse_screen_position.y / (float)client_rectangle.bottom;
+    input->mouse_x = (float)(mouse_position.x * bitmap_width) / (float)client_rectangle.right;
+    input->mouse_y = (float)(mouse_position.y * bitmap_height) / (float)client_rectangle.bottom;
 }
 
-static void update_window(uint8_t* keyboard_state) {
+static void update_window(Input* input) {
     if (window.should_resize) {
         RECT window_rectangle;
         GetWindowRect(window.handle, &window_rectangle);
@@ -187,7 +192,7 @@ static void update_window(uint8_t* keyboard_state) {
         window.should_resize = false;
     }
 
-    if (keyboard_state[KEY_TOGGLE_FULLSCREEN] && window.allow_toggle_fullscreen) {
+    if (input->key_f11_down && window.allow_toggle_fullscreen) {
         MONITORINFO monitor_info;
         monitor_info.cbSize = sizeof(MONITORINFO);
         GetMonitorInfoW(MonitorFromWindow(window.handle, MONITOR_DEFAULTTOPRIMARY), &monitor_info);
@@ -207,9 +212,9 @@ static void update_window(uint8_t* keyboard_state) {
         window.fullscreen = !window.fullscreen;
     }
 
-    window.allow_toggle_fullscreen = !keyboard_state[KEY_TOGGLE_FULLSCREEN];
+    window.allow_toggle_fullscreen = !input->key_f11_down;
 
-    if (keyboard_state[KEY_EXIT]) {
+    if (input->key_escape_down) {
         PostMessage(window.handle, WM_CLOSE, 0, 0);
     }
 }

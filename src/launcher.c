@@ -5,9 +5,6 @@
 #include "launcher.h"
 #include "render.h"
 
-#define KEY_SWITCH_LEFT 0x51  // Q
-#define KEY_SWITCH_RIGHT 0x45 // E
-
 typedef enum State { stateMenu, stateGOL, stateWFC } State;
 
 static struct Launcher {
@@ -19,15 +16,15 @@ void launcher_new(uint32_t* bitmap_data, int32_t bitmap_width, int32_t bitmap_he
     configure_bitmap(bitmap_data, bitmap_width, bitmap_height);
 }
 
-void launcher_update(uint8_t* keyboard_state, float mouse_x, float mouse_y) {
+void launcher_update(Input* input) {
     switch (launcher.state) {
     case stateMenu:
-        if (keyboard_state[KEY_SWITCH_LEFT] && launcher.allow_switch) {
+        if (input->key_q_down && launcher.allow_switch) {
             launcher.state = stateGOL;
             gol_new();
             break;
         }
-        if (keyboard_state[KEY_SWITCH_RIGHT] && launcher.allow_switch) {
+        if (input->key_e_down && launcher.allow_switch) {
             launcher.state = stateWFC;
             wfc_new();
             break;
@@ -41,39 +38,39 @@ void launcher_update(uint8_t* keyboard_state, float mouse_x, float mouse_y) {
         break;
 
     case stateGOL:
-        if (keyboard_state[KEY_SWITCH_LEFT] && launcher.allow_switch) {
+        if (input->key_q_down && launcher.allow_switch) {
             launcher.state = stateWFC;
             gol_close();
             wfc_new();
             break;
         }
-        if (keyboard_state[KEY_SWITCH_RIGHT] && launcher.allow_switch) {
+        if (input->key_e_down && launcher.allow_switch) {
             launcher.state = stateMenu;
             gol_close();
             break;
         }
 
-        gol_update(keyboard_state, mouse_x, mouse_y);
+        gol_update(input);
         gol_render();
         break;
 
     case stateWFC:
-        if (keyboard_state[KEY_SWITCH_LEFT] && launcher.allow_switch) {
+        if (input->key_q_down && launcher.allow_switch) {
             launcher.state = stateMenu;
             wfc_close();
             break;
         }
-        if (keyboard_state[KEY_SWITCH_RIGHT] && launcher.allow_switch) {
+        if (input->key_e_down && launcher.allow_switch) {
             launcher.state = stateGOL;
             wfc_close();
             gol_new();
             break;
         }
 
-        wfc_update(keyboard_state);
+        wfc_update(input);
         wfc_render();
         break;
     }
 
-    launcher.allow_switch = !(keyboard_state[KEY_SWITCH_LEFT] || keyboard_state[KEY_SWITCH_RIGHT]);
+    launcher.allow_switch = !(input->key_q_down || input->key_e_down);
 }

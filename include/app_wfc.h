@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "input.h"
+
 #define UNIQUE_STATES 5
 
 typedef struct TileData {
@@ -17,6 +19,6 @@ typedef struct TileData {
 void wfc_close();
 void wfc_new();
 void wfc_render();
-void wfc_update(uint8_t* keyboard_state);
+void wfc_update(Input* input);
 
 #endif

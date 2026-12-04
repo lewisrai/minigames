@@ -7,7 +7,6 @@
 
 #define MAP_WIDTH 40
 #define MAP_HEIGHT 40
-#define KEY_RESTART 0x52 // R
 
 typedef struct TileState {
     uint8_t possible_states;
@@ -46,8 +45,8 @@ void wfc_new() {
     reset();
 }
 
-void wfc_update(uint8_t* keyboard_state) {
-    if (keyboard_state[KEY_RESTART] && !wfc.should_run) {
+void wfc_update(Input* input) {
+    if (input->key_r_down && !wfc.should_run) {
         reset();
     }
 

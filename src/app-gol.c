@@ -7,11 +7,13 @@
 
 #define MAP_WIDTH 90
 #define MAP_HEIGHT 90
-#define KEY_ADD_TILE 0x01    // LMB
-#define KEY_REMOVE_TILE 0x02 // RMB
-#define KEY_RESET 0x52       // R
-#define KEY_START 0x53       // S
-#define KEY_STOP 0x44        // D
+
+#define CELL_SIZE 4
+#define GRID_LEFT 1
+#define GRID_TOP 39
+#define GRID_RIGHT (GRID_LEFT + MAP_WIDTH * CELL_SIZE)
+#define GRID_BOTTOM (GRID_TOP + MAP_HEIGHT * CELL_SIZE)
+
 #define FRAMES_TO_UPDATE 4
 
 static struct GOL {
@@ -26,6 +28,7 @@ static struct GOL {
 } gol = {0};
 
 static uint8_t get_neighbours(size_t x, size_t y);
+static bool mouse_to_grid_index(float mouse_x, float mouse_y, size_t* index);
 static void reset();
 
 void gol_new() {
@@ -39,27 +42,29 @@ void gol_new() {
     gol.should_run = false;
 }
 
-void gol_update(uint8_t* keyboard_state, float mouse_x, float mouse_y) {
+void gol_update(Input* input) {
     if (gol.should_run == false) {
-        if (keyboard_state[KEY_ADD_TILE]) {
-            if (mouse_x >= 1 && mouse_x < 361 && mouse_y >= 39 && mouse_y < 399) {
-                gol.map_visible[(size_t)((mouse_y - 39) / 4) * gol.map_width +
-                                (size_t)((mouse_x - 1) / 4)] = true;
+        if (input->left_mouse_button) {
+            size_t index = 0;
+
+            if (mouse_to_grid_index(input->mouse_x, input->mouse_y, &index)) {
+                gol.map_visible[index] = true;
             }
-        } else if (keyboard_state[KEY_REMOVE_TILE]) {
-            if (mouse_x >= 1 && mouse_x < 361 && mouse_y >= 39 && mouse_y < 399) {
-                gol.map_visible[(size_t)((mouse_y - 39) / 4) * gol.map_width +
-                                (size_t)((mouse_x - 1) / 4)] = false;
+        } else if (input->right_mouse_button) {
+            size_t index = 0;
+
+            if (mouse_to_grid_index(input->mouse_x, input->mouse_y, &index)) {
+                gol.map_visible[index] = false;
             }
         }
-        if (keyboard_state[KEY_RESET]) {
+        if (input->key_r_down) {
             reset();
         }
-        if (keyboard_state[KEY_START]) {
+        if (input->key_s_down) {
             gol.should_run = true;
         }
     } else {
-        if (keyboard_state[KEY_STOP]) {
+        if (input->key_s_down) {
             gol.should_run = false;
         }
 
@@ -107,9 +112,11 @@ void gol_render() {
     for (size_t y = 0; y < gol.map_height; y++) {
         for (size_t x = 0; x < gol.map_width; x++) {
             if (gol.map_visible[y * gol.map_width + x]) {
-                draw_rectangle(4 * (int32_t)x + 1, 4 * (int32_t)y + 39, 4, 4, 0xFF99FF99);
+                draw_rectangle(CELL_SIZE * (int32_t)x + 1, CELL_SIZE * (int32_t)y + GRID_TOP,
+                               CELL_SIZE, CELL_SIZE, 0xFF99FF99);
             } else {
-                draw_rectangle(4 * (int32_t)x + 1, 4 * (int32_t)y + 39, 4, 4, 0xFF111111);
+                draw_rectangle(CELL_SIZE * (int32_t)x + 1, CELL_SIZE * (int32_t)y + GRID_TOP,
+                               CELL_SIZE, CELL_SIZE, 0xFF111111);
             }
         }
     }
@@ -142,6 +149,18 @@ static uint8_t get_neighbours(size_t x, size_t y) {
     }
 
     return neighbours;
+}
+
+static bool mouse_to_grid_index(float mouse_x, float mouse_y, size_t* index) {
+    if (mouse_x < GRID_LEFT && mouse_x >= GRID_RIGHT && mouse_y < GRID_TOP &&
+        mouse_y >= GRID_BOTTOM) {
+        return false;
+    }
+
+    *index = (size_t)((mouse_y - GRID_TOP) / CELL_SIZE) * gol.map_width +
+             (size_t)((mouse_x - GRID_LEFT) / CELL_SIZE);
+
+    return true;
 }
 
 static void reset() {

@@ -3,9 +3,11 @@
 
 #include <stdint.h>
 
+#include "input.h"
+
 void gol_close();
 void gol_new();
 void gol_render();
-void gol_update(uint8_t* keyboard_state, float mouse_x, float mouse_y);
+void gol_update(Input* input);
 
 #endif
