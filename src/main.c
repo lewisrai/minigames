@@ -16,8 +16,10 @@ int32_t main(void) { return 0; }
 #include <windows.h>
 
 static struct Window {
-    int32_t width;
-    int32_t height;
+    int32_t window_width;
+    int32_t window_height;
+    int32_t client_width;
+    int32_t client_height;
     int32_t minimise_width;
     int32_t minimise_height;
 
@@ -60,7 +62,8 @@ int32_t WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_lin
 
     window.handle = CreateWindowExW(0, window.class.lpszClassName, L"minigames",
                                     WS_OVERLAPPEDWINDOW | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT,
-                                    window.width, window.height, nullptr, nullptr, handle, nullptr);
+                                    window.window_width, window.window_height, nullptr, nullptr,
+                                    handle, nullptr);
 
     if (window.handle == nullptr) {
         return EXIT_FAILURE;
@@ -85,9 +88,10 @@ int32_t WINAPI wWinMain(HINSTANCE handle, HINSTANCE previous, LPWSTR command_lin
         launcher_update(&input);
 
         window.device_context = GetDC(window.handle);
-        StretchDIBits(window.device_context, 0, window.height, window.width, -window.height, 0, 0,
-                      bitmap_info.bmiHeader.biWidth, bitmap_info.bmiHeader.biHeight, bitmap_data,
-                      &bitmap_info, DIB_RGB_COLORS, SRCCOPY);
+        StretchDIBits(window.device_context, 0, window.client_height, window.client_width,
+                      -window.client_height, 0, 0, bitmap_info.bmiHeader.biWidth,
+                      bitmap_info.bmiHeader.biHeight, bitmap_data, &bitmap_info, DIB_RGB_COLORS,
+                      SRCCOPY);
         ReleaseDC(window.handle, window.device_context);
 
         Sleep(1);
@@ -118,14 +122,15 @@ LRESULT CALLBACK WindowProc(HWND handle, UINT message, WPARAM w_parameter, LPARA
 }
 
 static void window_new(HINSTANCE handle) {
-    window.width = INTERNAL_WIDTH * 2;
-    window.height = INTERNAL_HEIGHT * 2;
-    window.minimise_width = window.width;
-    window.minimise_height = window.height;
+    window.window_width = INTERNAL_WIDTH * 2;
+    window.window_height = INTERNAL_HEIGHT * 2;
+    window.minimise_width = window.window_width;
+    window.minimise_height = window.window_height;
 
     window.fullscreen = false;
     window.allow_toggle_fullscreen = true;
     window.running = true;
+    window.should_resize = true;
 
     window.class.cbSize = sizeof(WNDCLASSEXW);
     window.class.style = 0;
@@ -169,18 +174,13 @@ static void update_input(Input* input, int32_t bitmap_width, int32_t bitmap_heig
     input->left_mouse_button = (keyboard_state[VK_LBUTTON] & 0x80U) != 0;
     input->right_mouse_button = (keyboard_state[VK_RBUTTON] & 0x80U) != 0;
 
-    POINT mouse_position;
+    POINT mouse_position = {0};
     GetCursorPos(&mouse_position);
     ScreenToClient(window.handle, &mouse_position);
 
-    RECT client_rectangle;
-    GetClientRect(window.handle, &client_rectangle);
-
-    if (client_rectangle.right > 0 && client_rectangle.bottom > 0) {
-        input->mouse_x =
-            (float)mouse_position.x * (float)bitmap_width / (float)client_rectangle.right;
-        input->mouse_y =
-            (float)mouse_position.y * (float)bitmap_height / (float)client_rectangle.bottom;
+    if (window.client_width > 0 && window.client_height > 0) {
+        input->mouse_x = (float)(mouse_position.x * bitmap_width) / (float)window.client_width;
+        input->mouse_y = (float)(mouse_position.y * bitmap_height) / (float)window.client_height;
     } else {
         input->mouse_x = -1.0f;
         input->mouse_y = -1.0f;
@@ -189,31 +189,37 @@ static void update_input(Input* input, int32_t bitmap_width, int32_t bitmap_heig
 
 static void update_window(Input* input) {
     if (window.should_resize) {
-        RECT window_rectangle;
+        RECT window_rectangle = {0};
         GetWindowRect(window.handle, &window_rectangle);
+        window.window_width = window_rectangle.right - window_rectangle.left;
+        window.window_height = window_rectangle.bottom - window_rectangle.top;
 
-        window.width = window_rectangle.right - window_rectangle.left;
-        window.height = window_rectangle.bottom - window_rectangle.top;
+        RECT client_rectangle = {0};
+        GetClientRect(window.handle, &client_rectangle);
+        window.client_width = client_rectangle.right - client_rectangle.left;
+        window.client_height = client_rectangle.bottom - client_rectangle.top;
+
         window.should_resize = false;
     }
 
     if (input->key_f11_down && window.allow_toggle_fullscreen) {
-        MONITORINFO monitor_info;
+        MONITORINFO monitor_info = {0};
         monitor_info.cbSize = sizeof(MONITORINFO);
         GetMonitorInfoW(MonitorFromWindow(window.handle, MONITOR_DEFAULTTOPRIMARY), &monitor_info);
 
         if (window.fullscreen) {
-            window.width = window.minimise_width;
-            window.height = window.minimise_height;
+            window.window_width = window.minimise_width;
+            window.window_height = window.minimise_height;
             SetWindowLongPtrW(window.handle, GWL_STYLE, WS_OVERLAPPEDWINDOW | WS_VISIBLE);
         } else {
-            window.width = monitor_info.rcMonitor.right - monitor_info.rcMonitor.left;
-            window.height = monitor_info.rcMonitor.bottom - monitor_info.rcMonitor.top;
+            window.window_width = monitor_info.rcMonitor.right - monitor_info.rcMonitor.left;
+            window.window_height = monitor_info.rcMonitor.bottom - monitor_info.rcMonitor.top;
             SetWindowLongPtrW(window.handle, GWL_STYLE, WS_VISIBLE);
         }
 
         SetWindowPos(window.handle, HWND_TOP, monitor_info.rcMonitor.left,
-                     monitor_info.rcMonitor.top, window.width, window.height, SWP_SHOWWINDOW);
+                     monitor_info.rcMonitor.top, window.window_width, window.window_height,
+                     SWP_SHOWWINDOW);
         window.fullscreen = !window.fullscreen;
     }
 
