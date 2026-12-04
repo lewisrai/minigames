@@ -176,12 +176,11 @@ static void update_input(Input* input, int32_t bitmap_width, int32_t bitmap_heig
     RECT client_rectangle;
     GetClientRect(window.handle, &client_rectangle);
 
-    const int32_t client_width = client_rectangle.right - client_rectangle.left;
-    const int32_t client_height = client_rectangle.bottom - client_rectangle.top;
-
-    if (client_width > 0 && client_height > 0) {
-        input->mouse_x = (float)mouse_position.x * (float)bitmap_width / (float)client_width;
-        input->mouse_y = (float)mouse_position.y * (float)bitmap_height / (float)client_height;
+    if (client_rectangle.right > 0 && client_rectangle.bottom > 0) {
+        input->mouse_x =
+            (float)mouse_position.x * (float)bitmap_width / (float)client_rectangle.right;
+        input->mouse_y =
+            (float)mouse_position.y * (float)bitmap_height / (float)client_rectangle.bottom;
     } else {
         input->mouse_x = -1.0f;
         input->mouse_y = -1.0f;
