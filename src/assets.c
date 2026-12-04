@@ -1,31 +1,33 @@
 #include <stdint.h>
 
 #include "app_wfc.h"
+#include "colours.h"
 #include "render.h"
 
 const TileData tile_data = {
     UNIQUE_STATES, {0, 1, 1, 0, 1}, {0, 1, 1, 1, 0}, {0, 0, 1, 1, 1}, {0, 1, 0, 1, 1}};
 
-const TextureTile tile_textures[5] = {{{0xFF9999FF, 0xFF9999FF, 0xFF9999FF, 0xFF9999FF, 0xFF9999FF,
-                                        0xFF9999FF, 0xFF9999FF, 0xFF9999FF, 0xFF9999FF},
-                                       TEXTURE_TILE_WIDTH,
-                                       TEXTURE_TILE_HEIGHT},
-                                      {{0xFF9999FF, 0xFF99FF99, 0xFF9999FF, 0xFF9999FF, 0xFF99FF99,
-                                        0xFF99FF99, 0xFF9999FF, 0xFF99FF99, 0xFF9999FF},
-                                       TEXTURE_TILE_WIDTH,
-                                       TEXTURE_TILE_HEIGHT},
-                                      {{0xFF9999FF, 0xFF99FF99, 0xFF9999FF, 0xFF99FF99, 0xFF99FF99,
-                                        0xFF99FF99, 0xFF9999FF, 0xFF9999FF, 0xFF9999FF},
-                                       TEXTURE_TILE_WIDTH,
-                                       TEXTURE_TILE_HEIGHT},
-                                      {{0xFF9999FF, 0xFF99FF99, 0xFF9999FF, 0xFF99FF99, 0xFF99FF99,
-                                        0xFF9999FF, 0xFF9999FF, 0xFF99FF99, 0xFF9999FF},
-                                       TEXTURE_TILE_WIDTH,
-                                       TEXTURE_TILE_HEIGHT},
-                                      {{0xFF9999FF, 0xFF9999FF, 0xFF9999FF, 0xFF99FF99, 0xFF99FF99,
-                                        0xFF99FF99, 0xFF9999FF, 0xFF99FF99, 0xFF9999FF},
-                                       TEXTURE_TILE_WIDTH,
-                                       TEXTURE_TILE_HEIGHT}};
+const TextureTile tile_textures[5] = {
+    {{COLOUR_BLUE, COLOUR_BLUE, COLOUR_BLUE, COLOUR_BLUE, COLOUR_BLUE, COLOUR_BLUE, COLOUR_BLUE,
+      COLOUR_BLUE, COLOUR_BLUE},
+     TEXTURE_TILE_WIDTH,
+     TEXTURE_TILE_HEIGHT},
+    {{COLOUR_BLUE, COLOUR_GREEN, COLOUR_BLUE, COLOUR_BLUE, COLOUR_GREEN, COLOUR_GREEN, COLOUR_BLUE,
+      COLOUR_GREEN, COLOUR_BLUE},
+     TEXTURE_TILE_WIDTH,
+     TEXTURE_TILE_HEIGHT},
+    {{COLOUR_BLUE, COLOUR_GREEN, COLOUR_BLUE, COLOUR_GREEN, COLOUR_GREEN, COLOUR_GREEN, COLOUR_BLUE,
+      COLOUR_BLUE, COLOUR_BLUE},
+     TEXTURE_TILE_WIDTH,
+     TEXTURE_TILE_HEIGHT},
+    {{COLOUR_BLUE, COLOUR_GREEN, COLOUR_BLUE, COLOUR_GREEN, COLOUR_GREEN, COLOUR_BLUE, COLOUR_BLUE,
+      COLOUR_GREEN, COLOUR_BLUE},
+     TEXTURE_TILE_WIDTH,
+     TEXTURE_TILE_HEIGHT},
+    {{COLOUR_BLUE, COLOUR_BLUE, COLOUR_BLUE, COLOUR_GREEN, COLOUR_GREEN, COLOUR_GREEN, COLOUR_BLUE,
+      COLOUR_GREEN, COLOUR_BLUE},
+     TEXTURE_TILE_WIDTH,
+     TEXTURE_TILE_HEIGHT}};
 
 // clang-format off
 const uint32_t font[256] = {

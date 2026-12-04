@@ -3,6 +3,7 @@
 #include <time.h>
 
 #include "app_wfc.h"
+#include "colours.h"
 #include "render.h"
 
 #define MAP_WIDTH 40
@@ -122,27 +123,27 @@ void wfc_update(Input* input) {
 }
 
 void wfc_render() {
-    draw_background(0xFF111111);
+    draw_background(COLOUR_DARK_GREY);
 
-    draw_rectangle_border(0, 0, 640, 400, 0xFFFF99FF);
-    draw_rectangle_border(0, 38, 362, 362, 0xFFFF99FF);
+    draw_rectangle_border(0, 0, 640, 400, COLOUR_PINK);
+    draw_rectangle_border(0, 38, 362, 362, COLOUR_PINK);
 
-    draw_string("WFC", 7, 7, 0xFFFF99FF, 5);
-    draw_string("R - RESET", 392, 42, 0xFFFF99FF, 4);
+    draw_string("WFC", 7, 7, COLOUR_PINK, 5);
+    draw_string("R - RESET", 392, 42, COLOUR_PINK, 4);
 
-    draw_string("STATE:", 392, 92, 0xFFFF99FF, 2);
+    draw_string("STATE:", 392, 92, COLOUR_PINK, 2);
 
     if (wfc.percentage_complete == 100) {
-        draw_string("COMPLETE!", 392, 104, 0xFFFF99FF, 4);
+        draw_string("COMPLETE!", 392, 104, COLOUR_PINK, 4);
     } else if (wfc.should_run == false) {
-        draw_string("FAILED!", 392, 104, 0xFFFF99FF, 4);
+        draw_string("FAILED!", 392, 104, COLOUR_PINK, 4);
     } else {
-        draw_string("RUNNING", 392, 104, 0xFFFF99FF, 4);
+        draw_string("RUNNING", 392, 104, COLOUR_PINK, 4);
     }
 
-    draw_string("PERCENTAGE COMPLETE:", 392, 128, 0xFFFF99FF, 2);
+    draw_string("PERCENTAGE COMPLETE:", 392, 128, COLOUR_PINK, 2);
 
-    draw_integer(wfc.percentage_complete, 392, 140, 0xFFFF99FF, 4);
+    draw_integer(wfc.percentage_complete, 392, 140, COLOUR_PINK, 4);
 
     for (size_t y = 0; y < wfc.map_height; y++) {
         for (size_t x = 0; x < wfc.map_width; x++) {
@@ -152,7 +153,7 @@ void wfc_render() {
                 draw_texture(&tile_textures[wfc.map[i].state], 9 * (int32_t)x + 1,
                              9 * (int32_t)y + 39, 9, 9);
             } else if (wfc.map[i].possible_states == 0) {
-                draw_rectangle(9 * (int32_t)x + 1, 9 * (int32_t)y + 39, 9, 9, 0xFFFF1111);
+                draw_rectangle(9 * (int32_t)x + 1, 9 * (int32_t)y + 39, 9, 9, COLOUR_RED);
             }
         }
     }

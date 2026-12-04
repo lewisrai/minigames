@@ -2,6 +2,7 @@
 
 #include "app_gol.h"
 #include "app_wfc.h"
+#include "colours.h"
 #include "launcher.h"
 #include "render.h"
 
@@ -30,11 +31,11 @@ void launcher_update(Input* input) {
             break;
         }
 
-        draw_background(0xFF111111);
-        draw_rectangle_border(0, 0, 640, 400, 0xFFFF99FF);
-        draw_string("MENU", 7, 7, 0xFFFF99FF, 5);
-        draw_string("Q - PREVIOUS APP", 31, 62, 0xFFFF99FF, 4);
-        draw_string("E - NEXT APP", 31, 86, 0xFFFF99FF, 4);
+        draw_background(COLOUR_DARK_GREY);
+        draw_rectangle_border(0, 0, 640, 400, COLOUR_PINK);
+        draw_string("MENU", 7, 7, COLOUR_PINK, 5);
+        draw_string("Q - PREVIOUS APP", 31, 62, COLOUR_PINK, 4);
+        draw_string("E - NEXT APP", 31, 86, COLOUR_PINK, 4);
         break;
 
     case stateGOL:

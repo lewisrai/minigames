@@ -1,3 +1,6 @@
+#ifndef MINIGAMES_INCLUDE_INPUT_H
+#define MINIGAMES_INCLUDE_INPUT_H
+
 typedef struct Input {
     bool key_escape_down;
     bool key_f11_down;
@@ -14,3 +17,5 @@ typedef struct Input {
     float mouse_x;
     float mouse_y;
 } Input;
+
+#endif

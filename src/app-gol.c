@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "app_gol.h"
+#include "colours.h"
 #include "render.h"
 
 #define MAP_WIDTH 90
@@ -90,33 +91,33 @@ void gol_update(Input* input) {
 }
 
 void gol_render() {
-    draw_background(0xFF111111);
+    draw_background(COLOUR_DARK_GREY);
 
-    draw_rectangle_border(0, 0, 640, 400, 0xFFFF99FF);
-    draw_rectangle_border(0, 38, 362, 362, 0xFFFF99FF);
+    draw_rectangle_border(0, 0, 640, 400, COLOUR_PINK);
+    draw_rectangle_border(0, 38, 362, 362, COLOUR_PINK);
 
-    draw_string("GAME OF LIFE", 7, 7, 0xFFFF99FF, 5);
+    draw_string("GAME OF LIFE", 7, 7, COLOUR_PINK, 5);
 
-    draw_string("S - START", 392, 42, 0xFFFF99FF, 4);
-    draw_string("D - STOP", 392, 66, 0xFFFF99FF, 4);
-    draw_string("R - RESET", 392, 90, 0xFFFF99FF, 4);
+    draw_string("S - START", 392, 42, COLOUR_PINK, 4);
+    draw_string("D - STOP", 392, 66, COLOUR_PINK, 4);
+    draw_string("R - RESET", 392, 90, COLOUR_PINK, 4);
 
-    draw_string("STATE:", 392, 140, 0xFFFF99FF, 2);
+    draw_string("STATE:", 392, 140, COLOUR_PINK, 2);
 
     if (gol.should_run) {
-        draw_string("RUNNING", 392, 152, 0xFFFF99FF, 4);
+        draw_string("RUNNING", 392, 152, COLOUR_PINK, 4);
     } else {
-        draw_string("PAUSED", 392, 152, 0xFFFF99FF, 4);
+        draw_string("PAUSED", 392, 152, COLOUR_PINK, 4);
     }
 
     for (size_t y = 0; y < gol.map_height; y++) {
         for (size_t x = 0; x < gol.map_width; x++) {
             if (gol.map_visible[y * gol.map_width + x]) {
                 draw_rectangle(CELL_SIZE * (int32_t)x + 1, CELL_SIZE * (int32_t)y + GRID_TOP,
-                               CELL_SIZE, CELL_SIZE, 0xFF99FF99);
+                               CELL_SIZE, CELL_SIZE, COLOUR_GREEN);
             } else {
                 draw_rectangle(CELL_SIZE * (int32_t)x + 1, CELL_SIZE * (int32_t)y + GRID_TOP,
-                               CELL_SIZE, CELL_SIZE, 0xFF111111);
+                               CELL_SIZE, CELL_SIZE, COLOUR_DARK_GREY);
             }
         }
     }
